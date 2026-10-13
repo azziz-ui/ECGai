@@ -2,8 +2,9 @@
 __pycache__/
 .pytest_cache/
 data/raw/
-data/*.npz
+data/**/*.npz
 artifacts/
 reports/
 *.zip
 PACKAGE_SHA256.json
+graphify-out/
