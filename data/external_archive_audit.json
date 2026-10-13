@@ -1,0 +1,10 @@
+{
+  "source_manifest_records": 45152,
+  "archive_unique_headers": 45152,
+  "selected_records": 300,
+  "selected_missing_files": [],
+  "archive_roots": [
+    "physionet.org/files/ecg-arrhythmia/1.0.0/",
+    "physionet.org/physionet.org/files/ecg-arrhythmia/1.0.0/"
+  ]
+}

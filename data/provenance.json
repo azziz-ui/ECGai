@@ -1,0 +1,12 @@
+{
+  "seed": 20261011,
+  "ptb_mirror": "https://huggingface.co/datasets/ThomasTheMaker/ptb-xl-ecg/resolve/ef558e84986fa2218f35c93c721fe605f5a02b6a/",
+  "external_mirror": "https://huggingface.co/datasets/huseyincavus/physionet-ecg-arrhythmia-1.0.0/resolve/a99593649572af4fa090e65f7f9122e6a3e9b8f1/physionet.org.zip",
+  "ptb_manifest_sha256": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+  "external_manifest_sha256": "dfad0c26a276ce7e450e5002051f4c749304552d9add4d592928bbdcb6e4f31c",
+  "official_ptb_metadata_sha256_verified": true,
+  "manifest_scope": "Data files checked against manifests from pinned mirrors; PTB metadata digest checked against official PhysioNet listing.",
+  "exclusions": [],
+  "exact_duplicate_signals": 0,
+  "download_seconds": 1048.2673316001892
+}
