@@ -1,0 +1,36 @@
+{
+  "status": "preflight_only_not_training",
+  "checked_on": "2026-10-14",
+  "ludb": {
+    "version": "1.0.1",
+    "license": "Open Data Commons Attribution License v1.0",
+    "base_url": "https://physionet-open.s3.amazonaws.com/ludb/1.0.1/",
+    "source_manifest_sha256": "cccef1f3529519db8f26a333c97a6872a7d0e3e5c64a1448b76b161fd87fb75f",
+    "manifest_header_records": 200,
+    "checked_signal_files": {
+      "data/1.hea": "5bec2c548bf69c3bbd7bb8133769431345af55624cde309333d348c87f13f932",
+      "data/1.dat": "7d669747badd7cb39f5a1e26b7f61b13fb897ce56f6a82a5f565da3c5123231e"
+    },
+    "processed_shape": [
+      1000,
+      12
+    ],
+    "processed_fs_hz": 100,
+    "units": "mV",
+    "outcomes_inspected": false
+  },
+  "georgia": {
+    "source_version": "challenge-2020/1.0.2",
+    "official_published_records": 10344,
+    "license": "CC BY 4.0 for Challenge files",
+    "header_probe_url": "https://physionet.org/files/challenge-2020/1.0.2/training/georgia/g1/E00001.hea",
+    "header_http_status": 206,
+    "header_probe_bytes": 713,
+    "complete_manifest_downloaded": false,
+    "partial_manifest_bytes": 949903,
+    "expected_manifest_bytes": 8372800,
+    "waveform_sha256_verified": false,
+    "warning": "Partial manifest must not be used as a complete sampling frame or a verified full-source manifest."
+  },
+  "new_model_trained": false
+}
