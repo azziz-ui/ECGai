@@ -204,3 +204,14 @@ def test_risk_fit_uses_training_targets_not_validation_targets():
     np.testing.assert_allclose(predictions, .03)
     assert choice['selected_index'] == 0
     assert model.n_iter_ == 100
+
+
+@pytest.mark.parametrize('start,length', [(100, 10), (11, 50), (930, 50)])
+def test_inference_rejects_gaps_outside_the_experimental_domain(start, length):
+    from ecg_v2 import predict_v2
+    observed = np.zeros((1000, 12))
+    mask = np.zeros_like(observed, dtype=bool)
+    mask[start:start + length, 6] = True
+    observed[mask] = np.nan
+    with pytest.raises(ValueError, match='V2 supports'):
+        predict_v2(observed, mask, {})

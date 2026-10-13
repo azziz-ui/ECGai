@@ -1,0 +1,22 @@
+{
+  "artifacts/calibration_cases.csv": "915fff7c45d5fd94125c4588f5b7ab0e957efbd5425681319dbcc81324266967",
+  "artifacts/demo.npz": "33ce065082fb44576feac8caf2bfe59b19ace4321fe250c7707d3ce33f577291",
+  "artifacts/external_cases.csv": "c61cde602c5b34e9394378090ac57f2328aa6f7e048081902bde2414fcc91901",
+  "artifacts/external_strata.csv": "bd34ed61da622b31b61f07baaac7ea23506a01c5ee0051229485d724bfffc105",
+  "artifacts/internal_cases.csv": "6804e323e006b891cc043daf00098d690fbe97c09e5c175b8d8d181a8bf61272",
+  "artifacts/internal_strata.csv": "d71154c4b7be306800e3761e2d49223f2e43d5f1187ba2e9947894eedc80c549",
+  "artifacts/models.joblib": "67ea0be89cfa876554111da4663171e3d2d000b9033aa586aa133be42d7f1ef9",
+  "artifacts/risk_cases.csv": "5792835532dfe546a259fb7b66528e886bff463b4d213454c09720fe305f3f64",
+  "artifacts/summary.json": "0a4a6ef10cdcb1f947669166692d49b9c87edc4d8db55f04ee0aa563763b59e9",
+  "artifacts/thresholds.json": "1936c496d0fea04345ceb59ccf5519f1629aac82d16b2c63aac53b6740af87b4",
+  "reports/ECG_Trust_Guide_RU.docx": "5a1d2d77714ee6be0fc83fd695c14048dc9f01f20ba1de994c4e5e625f596766",
+  "reports/ECG_Trust_Guide_RU.md": "b22c867460289421635ada0d3a8cf675d1db2e9be4880b8df298af3143e7bbf6",
+  "reports/ECG_Trust_Guide_RU.pdf": "8a13db7e169d6709df8a6842b4f872f47266781f36e71517993e5a3b1c50699e",
+  "reports/ECG_Trust_Research_RU.docx": "26652f76b5714ac3f3bd58b54628c160344ff2dbbbb679bb920c316503c3be8e",
+  "reports/ECG_Trust_Research_RU.md": "cd24853c3fd9b4c501d73dd016509c1a088eb8935db9690c99ee4c27797d3e9f",
+  "reports/ECG_Trust_Research_RU.pdf": "137ef3578b382c4e15ac058b65262059ddacf6b1631b03bce56da0a0c48e4f4f",
+  "ecg_core.py": "b33564ecdd0534f54a4d8824c69c4be0c0ae7837420e5b8714e4ac6117b4ea45",
+  "run_experiment.py": "b22cba2e459f5c5b656f0fa179bf13e119a8efbab19da0dbee84ac99c7a2c123",
+  "prepare_data.py": "2799c87974cfe51879486eadef61a0167fcbbee84835ebf8eb4e4f6dcefbe29f",
+  "PROTOCOL.md": "c1d759501c33b5480071ab8e87aa65b97fd0c698beffba3387555b06b989cb1d"
+}

@@ -43,6 +43,9 @@ def temporal_features(observed, mask, base, filled, residual):
 
 def predict_v2(observed, mask, bundle):
     """Apply a trusted locally trained bundle; acceptance is not clinical clearance."""
+    _, start, end, _ = case_parts(observed, mask)
+    if end - start not in (20, 50, 100) or start < 50 or end > 950:
+        raise ValueError('V2 supports 0.2/0.5/1.0-second gaps with at least 0.5-second edge margins')
     base = reconstruct(observed, mask, bundle['global_models'])
     _, radius, penalty = bundle['config']
     if radius:
