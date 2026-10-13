@@ -6,3 +6,4 @@ data/*.npz
 artifacts/
 reports/
 *.zip
+PACKAGE_SHA256.json

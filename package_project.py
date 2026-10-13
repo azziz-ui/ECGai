@@ -15,6 +15,7 @@ def main():
         if not (ROOT / name).is_file():
             raise FileNotFoundError(f'Cannot package unfinished project: {name}')
     files = sorted(set(list(ROOT.glob('*.py')) + list(ROOT.glob('*.md')) +
+                       list(ROOT.glob('.gitignore')) +
                        list(ROOT.glob('requirements.txt')) + list(ROOT.glob('environment.json')) +
                        list((ROOT / 'data').glob('*.csv')) + list((ROOT / 'data').glob('*.json')) +
                        list((ROOT / 'artifacts').glob('*')) + list((ROOT / 'reports').glob('*'))))
@@ -35,6 +36,7 @@ def main():
             if sha256(archive.read(f'{ROOT.name}/{relative}')).hexdigest() != expected:
                 raise ValueError(f'Archive checksum mismatch: {relative}')
         assert not any('/raw/' in n or '/.venv/' in n or '/.git/' in n for n in archive.namelist())
+        assert f'{ROOT.name}/.gitignore' in archive.namelist()
     temporary.replace(destination)
     print(f'{destination}: {destination.stat().st_size:,} bytes, {len(files) + 1} files; CRC and SHA256 verified')
 
