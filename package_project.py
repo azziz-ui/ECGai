@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent
 
 def collect_files():
     files = sorted(set(list(ROOT.glob('*.py')) + list(ROOT.glob('*.md')) +
-                       list(ROOT.glob('.gitignore')) + list((ROOT / 'tasks').glob('*.md')) +
+                       list(ROOT.glob('.gitignore')) + list(ROOT.glob('.gitattributes')) +
+                       list((ROOT / 'tasks').glob('*.md')) +
                        list(ROOT.glob('requirements.txt')) + list(ROOT.glob('environment.json')) +
                        list((ROOT / 'data').glob('*.csv')) + list((ROOT / 'data').glob('*.json')) +
                        list((ROOT / 'data' / 'v2').glob('*.csv')) + list((ROOT / 'data' / 'v2').glob('*.json')) +

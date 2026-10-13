@@ -181,13 +181,14 @@ def test_v2_report_verdict_requires_an_interval_strictly_below_zero():
 def test_portable_package_includes_v2_artifacts_but_not_full_prepared_data(tmp_path, monkeypatch):
     import package_project
     for name in ['artifacts/v2/models.joblib', 'artifacts/v2/demo.npz', 'data/v2/provenance.json',
-                 'data/v2/internal.npz', 'data/raw/signal.dat', 'tasks/plan.md', '.venv/secret.txt']:
+                 'data/v2/internal.npz', 'data/raw/signal.dat', 'tasks/plan.md', '.venv/secret.txt', '.gitattributes']:
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b'file')
     monkeypatch.setattr(package_project, 'ROOT', tmp_path)
     names = {p.relative_to(tmp_path).as_posix() for p in package_project.collect_files()}
-    assert names == {'artifacts/v2/models.joblib', 'artifacts/v2/demo.npz', 'data/v2/provenance.json', 'tasks/plan.md'}
+    assert names == {'artifacts/v2/models.joblib', 'artifacts/v2/demo.npz', 'data/v2/provenance.json',
+                     'tasks/plan.md', '.gitattributes'}
 
 
 def test_risk_fit_uses_training_targets_not_validation_targets():
