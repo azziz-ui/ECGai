@@ -1,0 +1,10 @@
+{
+  "georgia_manifest_sha256": "90cfba453b46deac18340eb359332aabbc7300d03f4ea421c225d16787121864",
+  "ludb_manifest_sha256": "cccef1f3529519db8f26a333c97a6872a7d0e3e5c64a1448b76b161fd87fb75f",
+  "exclusions": [
+    {
+      "path": "training/georgia/g1/E00968.hea",
+      "reason": "Not a 10-second recording"
+    }
+  ]
+}

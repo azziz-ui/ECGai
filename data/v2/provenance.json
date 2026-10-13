@@ -1,0 +1,47 @@
+{
+  "seed": 20261014,
+  "counts": {
+    "risk": 1600,
+    "validation": 200,
+    "calibration": 200,
+    "internal": 300,
+    "external": 200
+  },
+  "source_manifests_sha256": {
+    "PTB": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+    "Georgia": "90cfba453b46deac18340eb359332aabbc7300d03f4ea421c225d16787121864",
+    "LUDB": "cccef1f3529519db8f26a333c97a6872a7d0e3e5c64a1448b76b161fd87fb75f"
+  },
+  "sources": {
+    "PTB-XL": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/",
+    "Georgia": "https://physionet.org/files/challenge-2020/1.0.2/",
+    "LUDB": "https://physionet-open.s3.amazonaws.com/ludb/1.0.1/"
+  },
+  "exclusions": [
+    {
+      "path": "training/georgia/g1/E00968.hea",
+      "reason": "Not a 10-second recording"
+    }
+  ],
+  "ptb_official_manifest_sha256": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+  "ptb_selected_hashes_match_both_manifests": true,
+  "license_sha256": {
+    "PTB_LICENSE.txt": "9a78e7f22742dde9f66ae235ec793ba2212019dc4d0ced75c4da09ced0b35fb2",
+    "Georgia_LICENSE.txt": "9a78e7f22742dde9f66ae235ec793ba2212019dc4d0ced75c4da09ced0b35fb2",
+    "LUDB_LICENSE.txt": "86c0ad300f6d380591298bc03652e30b81f65954bbf22435812bcfd46812ab06"
+  },
+  "exact_duplicates": 0,
+  "normalized_duplicates": 0,
+  "audited_unique_records": 4700,
+  "patient_overlap_ptb": 0,
+  "georgia_patient_ids_available": false,
+  "prepared_sha256": {
+    "risk.npz": "42a8b9c8e2b66acce2fe4adabc3e34f09dd7d0549319740d178ffe64b5672d05",
+    "validation.npz": "9ac1983a852c24cd45d3643ffa9ddc11e378fc9181687283c49d338c750f8a57",
+    "calibration.npz": "d68ac5d306f8879dffb75d9de66ef429e8aa40e1abfaafd11b1818fe4fc95c32",
+    "internal.npz": "a74d57accfa617be91fc59a96d5966d6bd082d9ded3808cfa6a32d2f54c93399",
+    "external.npz": "39241902e94b90da20e2ca00b1d32470897ae2b39e21bbf1b3ab559b519108ad"
+  },
+  "normalized_hash_definition": "Per-lead centered/RMS-normalized, rounded to 4 decimals, float32",
+  "protocol_sha256": "641b169b5ecd0d1c3a1cc66d683d44c8b17fa7e5f85e27d2085db2d39ae3324b"
+}
