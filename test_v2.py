@@ -215,3 +215,27 @@ def test_inference_rejects_gaps_outside_the_experimental_domain(start, length):
     observed[mask] = np.nan
     with pytest.raises(ValueError, match='V2 supports'):
         predict_v2(observed, mask, {})
+
+
+def test_findings_summary_shows_improvement_and_deterioration_without_diagnosis_claims():
+    from make_findings_v2 import findings
+    summary = {'training_records': 1600, 'training_cases': 28800,
+               'selection': {'selected_reconstruction': ['temporal_r2_p001', 2, .001],
+                             'system_risk': {'selected_index': 0, 'candidates': [{'max_iter': 300, 'max_leaf_nodes': 15}]}}}
+    for split, before, after in [('internal', .05, .04), ('external', .1, .12)]:
+        summary[split] = {'records': 300 if split == 'internal' else 200,
+                         'policies': {p: {'mean_mae': before if p == 'old' else after,
+                                         'selected_80_mae': (before if p == 'old' else after) / 2,
+                                         'auroc': .9, 'accuracy': .8, 'balanced_accuracy': .9,
+                                         'always_accept_accuracy': .95, 'fixed_coverage': .8}
+                                      for p in ['old', 'expanded_local', 'system']},
+                         'bootstrap': {key: {'ci95': [-.01, .01], 'estimate': 0}
+                                       for key in ['reconstruction', 'risk_training_only_80', 'full_system_80']}}
+    blocks = findings(summary)
+    rows = next(value[1] for kind, value in blocks
+                if kind == 'table' and value[0].startswith('Меньшая MAE'))
+    assert rows[1][2] == '-20.00%'
+    assert rows[2][2] == '+20.00%'
+    text = str(blocks)
+    assert '28 800' in text and '300' in text and '15' in text
+    assert 'диагностики' in text and 'не установлено' in text

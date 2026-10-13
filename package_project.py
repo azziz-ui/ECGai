@@ -27,6 +27,7 @@ def main():
                      'artifacts/v2/frozen_before_test.json', 'data/v2/provenance.json',
                      'reports/ECG_Trust_Research_V2_RU.pdf', 'reports/ECG_Trust_Research_V2_RU.docx',
                      'reports/ECG_Trust_Research_V2_RU.md']
+        required += [f'reports/ECG_Trust_Findings_V2_RU.{ext}' for ext in ['pdf', 'docx', 'md']]
     for name in required:
         if not (ROOT / name).is_file():
             raise FileNotFoundError(f'Cannot package unfinished project: {name}')
