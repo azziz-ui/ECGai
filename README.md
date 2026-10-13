@@ -62,13 +62,22 @@ Linux/macOS: замените `.\.venv\Scripts\python.exe` на `.venv/bin/pytho
 
 ## Продолжение V2
 
-Отдельный согласованный эксперимент: обучение оценки ошибки на 1 600 ЭКГ (400 прежних PTB + 600 новых PTB + 600 Georgia); validation/calibration — разные новые PTB пациенты. Два новых теста: 300 других PTB пациентов и 200 LUDB. Проверяется временной ridge с соседними отсчётами; выбор модели выполняется только на validation. План и критерии — `PROTOCOL_V2.md`, задачи — `tasks/todo.md`.
+**Эксперимент V2 завершён:** 45 000 сценариев, 28 800 из них — обучение риска. Начните с [короткой презентации находок](reports/ECG_Trust_Findings_V2_RU.pdf) ([Word](reports/ECG_Trust_Findings_V2_RU.docx)); [полный дополнительный отчёт](reports/ECG_Trust_Research_V2_RU.pdf) лежит рядом. Оба отчёта доступны также в Markdown.
+
+На одинаковых новых тестовых ЭКГ MAE реконструкции V1 → V2: PTB **0.048726 → 0.042721 мВ (−12.32%)**, LUDB **0.024855 → 0.022068 мВ (−11.22%)**. При одинаковом ретроспективном принятии 80% MAE принятых снизилась на 13.87% / 11.70%. Парные 95% ДИ этих разностей не включают ноль. Переобучение только score даёт небольшой выигрыш на LUDB, но убедительного преимущества по selective-MAE на PTB не выявлено. Подробные числа и ограничения — `artifacts/v2/summary.json`.
+
+Отдельный согласованный эксперимент: обучение оценки ошибки на 1 600 ЭКГ (400 прежних PTB + 600 новых PTB + 600 Georgia); validation/calibration — разные новые PTB пациенты. Два новых теста: 300 других PTB пациентов и 200 LUDB. Validation выбрала временной ridge с радиусом ±2 отсчёта (±20 мс) и множителем штрафа 0.01; новый бустинг — 300 итераций / 15 листьев, 15 наблюдаемых признаков. Тесты не использовались для настройки. План и критерии — `PROTOCOL_V2.md`, завершённые задачи — `tasks/todo.md`.
+
+Повышение accuracy не универсально: новый score на неизменной local-ridge ошибке даёт PTB 86.3% → 88.3%, LUDB 94.9% → 95.6%, но обычная accuracy полной V2 на LUDB — 94.2%. Событие MAE > 0.1 мВ изменилось вместе с реконструкцией; пороги V1/V2 закреплены на своих calibration-выборках. Эти изменения accuracy описательные, без ДИ; это не точность диагностики. Рабочий nominal-80% порог V2 фактически принимает 80.2% PTB и 93.5% LUDB.
+
+Проверки завершены: 36 pytest, verify_v2.py, verify_results.py, check_app.py; архив проверен по CRC/SHA256 и запуском из распакованной копии без raw/prepared. Подробная проверяемая запись и ограничения — `QUALITY_NOTES_V2.md`.
 
 ```powershell
 .\.venv\Scripts\python.exe prepare_v2.py
 .\.venv\Scripts\python.exe run_v2.py
 .\.venv\Scripts\python.exe verify_v2.py
 .\.venv\Scripts\python.exe make_report_v2.py
+.\.venv\Scripts\python.exe make_findings_v2.py
 .\.venv\Scripts\python.exe package_project.py
 ```
 
