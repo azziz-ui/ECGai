@@ -17,7 +17,7 @@ from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-                               Image, PageBreak, KeepTogether)
+                               Image, PageBreak, KeepTogether, Preformatted)
 
 from ecg_core import FEATURES
 from run_experiment import MODELS, SCORES, LABELS
@@ -406,7 +406,7 @@ def content(summary, frames, provenance):
     return blocks
 
 
-def render(blocks):
+def render(blocks, stem='ECG_Trust_Research_RU'):
     REPORTS.mkdir(exist_ok=True)
     font_dir = Path(matplotlib.get_data_path()) / 'fonts' / 'ttf'
     pdfmetrics.registerFont(TTFont('DejaVu', str(font_dir / 'DejaVuSans.ttf')))
@@ -415,6 +415,8 @@ def render(blocks):
                           spaceAfter=8, alignment=TA_LEFT)
     small = ParagraphStyle('Small', parent=body, fontSize=8, leading=11, spaceAfter=6)
     caption_style = ParagraphStyle('Caption', parent=small, keepWithNext=True)
+    code_style = ParagraphStyle('Code', parent=body, fontName='Courier', fontSize=8,
+                                leading=11, spaceBefore=5, spaceAfter=10)
     heading = ParagraphStyle('Heading', parent=body, fontName='DejaVu-Bold', fontSize=13,
                              leading=18, spaceBefore=14, spaceAfter=9, keepWithNext=True)
     title = ParagraphStyle('Title', parent=heading, fontSize=32, leading=38, spaceBefore=60)
@@ -486,17 +488,24 @@ def render(blocks):
         elif kind == 'break':
             pdf.append(PageBreak())
             doc.add_page_break()
+        elif kind == 'code':
+            pdf.append(Preformatted(payload, code_style))
+            paragraph = doc.add_paragraph(payload)
+            paragraph.paragraph_format.line_spacing = 1
+            for run in paragraph.runs:
+                run.font.name, run.font.size = 'Consolas', Pt(9)
+            md.append('```powershell\n' + payload + '\n```')
     def footer(canvas, document):
         canvas.setFont('DejaVu', 8)
         canvas.setFillColor(colors.HexColor('#52635c'))
         canvas.drawString(2 * cm, 1.2 * cm, 'ECG Trust · вычислительное исследование, не клиническое заключение')
         canvas.drawRightString(A4[0] - 2 * cm, 1.2 * cm, str(document.page))
-    SimpleDocTemplate(str(REPORTS / 'ECG_Trust_Research_RU.pdf'), pagesize=A4,
+    SimpleDocTemplate(str(REPORTS / f'{stem}.pdf'), pagesize=A4,
                       leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.7 * cm, bottomMargin=2 * cm,
-                      title='ECG Trust — надёжность восстановления фрагментов ЭКГ', author='AI-assisted research project').build(
+                      title=blocks[0][1], author='AI-assisted research project').build(
                           pdf, onFirstPage=footer, onLaterPages=footer)
-    doc.save(REPORTS / 'ECG_Trust_Research_RU.docx')
-    (REPORTS / 'ECG_Trust_Research_RU.md').write_text('\n\n'.join(md) + '\n', encoding='utf-8')
+    doc.save(REPORTS / f'{stem}.docx')
+    (REPORTS / f'{stem}.md').write_text('\n\n'.join(md) + '\n', encoding='utf-8')
 
 
 def main():

@@ -4,7 +4,7 @@
 
 ## Быстрый просмотр
 
-1. Откройте PDF или Word в `reports/`.
+1. Начните с [инструкции простыми словами](reports/ECG_Trust_Guide_RU.pdf) ([Word](reports/ECG_Trust_Guide_RU.docx)). Полный научный отчёт лежит рядом в `reports/`.
 2. Для интерактивного прототипа установите Python 3.12, зависимости и выполните:
 
 ```powershell
@@ -22,6 +22,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe run_experiment.py
 .\.venv\Scripts\python.exe verify_results.py
 .\.venv\Scripts\python.exe make_report.py
+.\.venv\Scripts\python.exe make_guide.py
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe check_app.py
 ```
@@ -37,6 +38,7 @@ Linux/macOS: замените `.\.venv\Scripts\python.exe` на `.venv/bin/pytho
 - `ecg_core.py` — четыре реконструкции, маскирование, наблюдаемые признаки риска.
 - `run_experiment.py` — обучение риска, фиксированные пороги, кластерный bootstrap, CSV и графики.
 - `make_report.py` — сборка PDF, DOCX и Markdown из реально полученных результатов.
+- `make_guide.py` — отдельная инструкция простыми словами, объяснение результатов и запуск просмотрщика.
 - `app.py` — интерактивный просмотрщик; скрытый эталон не входит в модель.
 - `data/*selection.csv`, `data/*checksums.csv`, `data/provenance.json` — проверяемый состав выборок.
 - `artifacts/*cases.csv` — все 25 200 сценариев, включая обучение риска и калибровку.
