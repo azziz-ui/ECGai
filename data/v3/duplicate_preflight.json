@@ -1,0 +1,42 @@
+{
+  "total_candidate_records": 8400,
+  "exact_unique": 8399,
+  "normalized_unique": 8399,
+  "duplicates": [
+    {
+      "kind": "exact",
+      "first": {
+        "path": "data/v3/external.npz",
+        "record": "CPSC:A4991"
+      },
+      "second": {
+        "path": "data/v3/external.npz",
+        "record": "CPSC:A3955"
+      },
+      "sha256": "494f5303b79532f144ce5fab749f7b12d47d873bcfcc70715182fda8e1aa9150"
+    },
+    {
+      "kind": "normalized",
+      "first": {
+        "path": "data/v3/external.npz",
+        "record": "CPSC:A4991"
+      },
+      "second": {
+        "path": "data/v3/external.npz",
+        "record": "CPSC:A3955"
+      },
+      "sha256": "ad2ae38add2356095b8ae12b4d72222a9e674c74b69ff578e82eb6c75bcb5818"
+    }
+  ],
+  "involved_full_signals": {
+    "CPSC:A4991": {
+      "samples": 5000,
+      "physical_signal_sha256": "659621e708680a0b5930225ec75cb337028fbe7db67e40e60d01b78b7aa0ad84"
+    },
+    "CPSC:A3955": {
+      "samples": 5000,
+      "physical_signal_sha256": "659621e708680a0b5930225ec75cb337028fbe7db67e40e60d01b78b7aa0ad84"
+    }
+  },
+  "model_outcomes_inspected": false
+}
