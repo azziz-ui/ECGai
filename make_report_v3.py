@@ -107,7 +107,7 @@ def content(summary, provenance):
     for key, label in [('score_only', 'Новый score для неизменной V2'), ('system_risk', 'Score полной V3')]:
         choice = summary['selection'][key]
         params = choice['candidates'][choice['selected_index']]
-        p(f'{label}: цель {params["target"]}, {params["max_iter"]} итераций, {params["max_leaf_nodes"]} листьев. '
+        p(f'{label}: цель {params["target"]}, {params["max_iter"]} итераций, лимит листьев {params["max_leaf_nodes"]}. '
           f'Validation MAE при 80% принятия {number(params["validation_selected_80_mae"], 6)} мВ. '
           'Выбор из шести заранее заданных вариантов: log/raw MAE × 300/15, 600/15, 600/31; '
           'HistGradientBoostingRegressor, learning_rate 0.05, min_samples_leaf 30, L2 1, early_stopping=False.')
@@ -156,11 +156,20 @@ def content(summary, provenance):
       'Accuracy без majority baseline может вводить в заблуждение. Событие system меняется вместе '
       'с реконструкцией; прямое сравнение детекторов на неизменном событии — v2 против score_only. '
       'Изменения accuracy/AUROC описательные, без ДИ. Порог не выбирался для максимизации accuracy.')
+    p('Обычная accuracy полной V3 ниже V2 на обоих новых тестах; универсальное улучшение контроля '
+      'ошибок не установлено. Улучшение selective MAE не отменяет лишних отказов и оставшихся крупных '
+      'ошибок среди принятых. Подробные правила применения и пример — MODEL_CARD_V3.md.')
     h('5. Воспроизведение и границы')
     p(f'Локальный CPU, BLAS/OpenMP 1 поток, без GPU; runner {summary["runtime"]["total_seconds"] / 60:.2f} мин, '
-      f'Python {summary["runtime"]["python"]}. Загрузка не входит в это время. '
+      f'Python {summary["runtime"]["python"]}. Время относится только к успешному повторному запуску, '
+      'без загрузки и отменённой первой попытки. '
       'Перед запуском удалены только разрешённые пользователем кэши (4.73 GB), зависимости и данные '
       'не удалялись. Для нестабильного startup использован изолированный -S запуск, описанный в QUALITY_NOTES_V3.md.')
+    p('Первая попытка прервана перезапуском сервера до fit; перед повторной добавлены checkpoints '
+      'каждые 100 ЭКГ без изменения протокола. При сборке отчёта обнаружено неточное повторное чтение '
+      'float64 из CSV: исправлен только reader проверки/отчёта на float_precision="round_trip". '
+      'Модель, пороги, все исходные CSV и summary.json сохранили SHA256; допуски проверки не ослаблены. '
+      'Независимо пересчитаны SHA256 16 803 raw-файлов и все 10 bootstrap-интервалов.')
     blocks.append(('code', '.\\.venv\\Scripts\\python.exe verify_v3.py\n.\\.venv\\Scripts\\python.exe make_report_v3.py\n'
                    '.\\.venv\\Scripts\\python.exe -m pytest -q'))
     p('Для нового полного воспроизведения нужны исходные prepared-данные V1/V2, затем prepare_v3.py '

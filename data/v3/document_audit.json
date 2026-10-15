@@ -1,0 +1,12 @@
+{
+  "docx_tables_checked": 9,
+  "docx_paragraphs_checked": 47,
+  "docx_images_checked": 2,
+  "markdown_image_links_checked": 2,
+  "report_sha256": {
+    "pdf": "d87cd139fca6a907f04349a4f5818d71056d06cf0721867cac9e65dce897fd11",
+    "docx": "89a52a0a3b184513b03b93376f22bb8c0547ee1cddc72b95b8b22088c9f47ab0",
+    "md": "94f27e7330c87d93f0eb79a006a2c6ed0fea75e72fdca39f138096b7f25b92be"
+  },
+  "word_layout_tested": false
+}
