@@ -62,6 +62,20 @@ def test_cpsc_reader_rejects_incomplete_window(monkeypatch):
         prepare_v3.read_cpsc('unused')
 
 
+def test_cpsc_duplicate_filter_keeps_first_and_does_not_admit_scaled_copy():
+    from prepare_v3 import admit_cpsc
+    signal = np.random.default_rng(81).normal(size=(1000, 12)).astype(np.float32)
+    seen = {}
+    assert admit_cpsc('first', signal, seen) is None
+    before = seen.copy()
+    assert admit_cpsc('exact_repeat', signal.copy(), seen) == 'first'
+    assert admit_cpsc('scaled_repeat', signal * 2, seen) == 'first'
+    assert seen == before
+    other = np.random.default_rng(82).normal(size=(1000, 12)).astype(np.float32)
+    assert admit_cpsc('next_unique', other, seen) is None
+    assert len(seen) == 4
+
+
 def test_v3_duplicate_audit_catches_normalized_copies(tmp_path):
     from prepare_v3 import audit_duplicates
     signal = np.random.default_rng(8).normal(size=(1000, 12)).astype(np.float32)

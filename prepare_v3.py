@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
 import re
+import shutil
 import time
 
 import numpy as np
@@ -55,16 +56,30 @@ def read_cpsc(path):
     return resample_poly(signal, 1, 5, axis=0).astype(np.float32)
 
 
+def signal_digests(signal):
+    centered = signal.astype(float) - signal.mean(axis=0)
+    scale = np.maximum(np.sqrt(np.mean(centered ** 2, axis=0)), 1e-12)
+    normalized = np.round(centered / scale, 4).astype(np.float32)
+    return sha256(signal.tobytes()).hexdigest(), sha256(normalized.tobytes()).hexdigest()
+
+
+def admit_cpsc(record, signal, seen):
+    keys = list(enumerate(signal_digests(signal)))
+    for key in keys:
+        if key in seen:
+            return seen[key]
+    for key in keys:
+        seen[key] = record
+    return None
+
+
 def audit_duplicates(paths):
     exact, normalized = {}, {}
     for path in paths:
         with np.load(path, allow_pickle=False) as pack:
             for record, signal in zip(pack['ids'], pack['signals']):
                 label = f'{path}:{record}'
-                centered = signal.astype(float) - signal.mean(axis=0)
-                scale = np.maximum(np.sqrt(np.mean(centered ** 2, axis=0)), 1e-12)
-                for table, array in [(exact, signal), (normalized, np.round(centered / scale, 4).astype(np.float32))]:
-                    digest = sha256(array.tobytes()).hexdigest()
+                for table, digest in zip([exact, normalized], signal_digests(signal)):
                     if digest in table:
                         raise ValueError(f'Duplicate recordings: {label} / {table[digest]}')
                     table[digest] = label
@@ -133,6 +148,11 @@ def prepare_ptb():
 
 
 def prepare_cpsc():
+    for name in ['cpsc_selection.csv', 'cpsc_screening.csv', 'cpsc_checksums.csv', 'external.npz']:
+        path = DATA / name
+        before = path.with_name(path.stem + '_before_dedup' + path.suffix)
+        if path.exists() and not before.exists():
+            shutil.copy2(path, before)
     source = RAW / 'v2/georgia/SHA256SUMS.txt'
     v2 = json.loads((ROOT / 'data/v2/provenance.json').read_text(encoding='utf-8'))
     verify(source, v2['source_manifests_sha256']['Georgia'])
@@ -143,7 +163,7 @@ def prepare_cpsc():
         raise ValueError(f'Incomplete CPSC catalog: {len(names)}')
     order = np.random.default_rng(SEED).permutation(names).tolist()
     root = RAW / 'v3/cpsc'
-    selected, checksums, screening = [], [], []
+    selected, checksums, screening, signals, seen = [], [], [], [], {}
     def header(name):
         return fetch_checked(GEORGIA + name, root / name, hashes[name])
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -154,11 +174,24 @@ def prepare_cpsc():
                 checksums.append({'dataset': 'CPSC2018', 'path': name, 'sha256': hashes[name]})
                 info = wfdb.rdheader(str(head.with_suffix('')))
                 eligible = cpsc_eligible(info)
-                screening.append({'path': name, 'samples': info.sig_len, 'duration_seconds': info.sig_len / 500,
-                                  'eligible': eligible, 'reason': '' if eligible else 'Shorter than ten seconds'})
+                row = {'path': name, 'samples': info.sig_len, 'duration_seconds': info.sig_len / 500,
+                       'eligible': eligible, 'accepted': False, 'duplicate_of': '',
+                       'reason': '' if eligible else 'Shorter than ten seconds'}
                 if eligible:
-                    selected.append({'record': 'CPSC:' + head.stem, 'path': name[:-4],
-                                     'source_samples': info.sig_len, 'window_start': 0, 'window_end': 5000})
+                    waveform = name[:-4] + '.mat'
+                    fetch_checked(GEORGIA + waveform, root / waveform, hashes[waveform])
+                    checksums.append({'dataset': 'CPSC2018', 'path': waveform, 'sha256': hashes[waveform]})
+                    signal = read_cpsc(root / name[:-4])
+                    record = 'CPSC:' + head.stem
+                    duplicate = admit_cpsc(record, signal, seen)
+                    if duplicate is not None:
+                        row.update(reason='Duplicate signal', duplicate_of=duplicate)
+                    else:
+                        row['accepted'] = True
+                        selected.append({'record': record, 'path': name[:-4],
+                                         'source_samples': info.sig_len, 'window_start': 0, 'window_end': 5000})
+                        signals.append(signal)
+                screening.append(row)
                 if len(selected) == 200:
                     break
             print(f'V3 CPSC screened: {len(screening)}; selected: {len(selected)}/200', flush=True)
@@ -169,19 +202,9 @@ def prepare_cpsc():
         raise ValueError('Insufficient eligible CPSC records')
     frame = pd.DataFrame(selected)
     frame.to_csv(DATA / 'cpsc_selection.csv', index=False)
-    def waveform(base):
-        name = base + '.mat'
-        fetch_checked(GEORGIA + name, root / name, hashes[name])
-        return {'dataset': 'CPSC2018', 'path': name, 'sha256': hashes[name]}
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for i, result in enumerate(pool.map(waveform, frame.path), 1):
-            checksums.append(result)
-            if i % 50 == 0:
-                print(f'V3 CPSC verified full waveforms: {i}/200', flush=True)
     pd.DataFrame(checksums).to_csv(DATA / 'cpsc_checksums.csv', index=False)
-    signals = np.stack([read_cpsc(root / path) for path in frame.path])
-    np.savez_compressed(DATA / 'external.npz', signals=signals, ids=frame.record.to_numpy(dtype=str))
-    return sha256(source.read_bytes()).hexdigest(), [r for r in screening if not r['eligible']]
+    np.savez_compressed(DATA / 'external.npz', signals=np.stack(signals), ids=frame.record.to_numpy(dtype=str))
+    return sha256(source.read_bytes()).hexdigest(), [r for r in screening if not r['accepted']]
 
 
 def finalize(ptb_hash, cpsc_hash, exclusions, started):
@@ -216,9 +239,13 @@ def finalize(ptb_hash, cpsc_hash, exclusions, started):
                                  ['ptb_selection.csv', 'ptb_checksums.csv', 'cpsc_selection.csv',
                                   'cpsc_screening.csv', 'cpsc_checksums.csv', 'baseline_sha256.json']},
             'protocol_sha256': sha256((ROOT / 'PROTOCOL_V3.md').read_bytes()).hexdigest(),
+            'amendment_sha256': sha256((ROOT / 'PROTOCOL_V3_AMENDMENT_01.md').read_bytes()).hexdigest(),
             'normalized_hash_definition': 'Per-lead centered/RMS-normalized, rounded to 4 decimals, float32',
             'window_rule': 'CPSC: first 5000 source samples, then resample_poly(1,5); full MAT SHA256 verified',
             'download_seconds': time.time() - started}
+    for name in ['cpsc_selection_before_dedup.csv', 'cpsc_screening_before_dedup.csv',
+                 'cpsc_checksums_before_dedup.csv', 'duplicate_preflight.json']:
+        info['selection_sha256'][name] = sha256((DATA / name).read_bytes()).hexdigest()
     (DATA / 'provenance.json').write_text(json.dumps(info, indent=2, allow_nan=False), encoding='utf-8')
     protect_baseline()
     print(json.dumps(info, indent=2), flush=True)

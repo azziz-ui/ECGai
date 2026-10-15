@@ -133,6 +133,7 @@ def main():
     protect_baseline()
     provenance = json.loads((DATA / 'provenance.json').read_text(encoding='utf-8'))
     verify(ROOT / 'PROTOCOL_V3.md', provenance['protocol_sha256'])
+    verify(ROOT / 'PROTOCOL_V3_AMENDMENT_01.md', provenance['amendment_sha256'])
     for name, digest in {**provenance['prepared_sha256'], **provenance['selection_sha256'],
                          **provenance['license_sha256']}.items():
         verify(DATA / name, digest)
@@ -168,7 +169,7 @@ def main():
     for name, value in [('thresholds.json', thresholds), ('selection.json', selection)]:
         (ART / name).write_text(json.dumps(value, indent=2, allow_nan=False), encoding='utf-8')
     joblib.dump(bundle, ART / 'models.joblib', compress=3)
-    source_names = ['PROTOCOL_V3.md', 'ecg_core.py', 'ecg_v2.py', 'ecg_v3.py', 'prepare_data.py',
+    source_names = ['PROTOCOL_V3.md', 'PROTOCOL_V3_AMENDMENT_01.md', 'ecg_core.py', 'ecg_v2.py', 'ecg_v3.py', 'prepare_data.py',
                     'prepare_v2.py', 'prepare_v3.py', 'run_experiment.py', 'run_v2.py', 'run_v3.py']
     frozen = {'frozen_at_utc': datetime.now(timezone.utc).isoformat(), 'selection': selection,
               'thresholds': thresholds, 'source_sha256': {
