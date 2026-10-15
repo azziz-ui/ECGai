@@ -1,0 +1,63 @@
+{
+  "seed": 20261015,
+  "counts": {
+    "risk": 4000,
+    "validation": 300,
+    "calibration": 300,
+    "internal": 500,
+    "external": 200
+  },
+  "new_records": 3700,
+  "sources": {
+    "PTB-XL": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/",
+    "CPSC2018": "https://physionet.org/files/challenge-2020/1.0.2/"
+  },
+  "source_manifests_sha256": {
+    "PTB": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+    "CPSC2018": "90cfba453b46deac18340eb359332aabbc7300d03f4ea421c225d16787121864"
+  },
+  "exclusions": [
+    {
+      "path": "training/cpsc_2018/g4/A3955.hea",
+      "samples": 5000,
+      "duration_seconds": 10.0,
+      "eligible": true,
+      "accepted": false,
+      "duplicate_of": "CPSC:A4991",
+      "reason": "Duplicate signal"
+    }
+  ],
+  "license_sha256": {
+    "PTB_LICENSE.txt": "9a78e7f22742dde9f66ae235ec793ba2212019dc4d0ced75c4da09ced0b35fb2",
+    "CPSC_LICENSE.txt": "9a78e7f22742dde9f66ae235ec793ba2212019dc4d0ced75c4da09ced0b35fb2"
+  },
+  "exact_duplicates": 0,
+  "normalized_duplicates": 0,
+  "audited_unique_records": 8400,
+  "patient_overlap_ptb": 0,
+  "cpsc_patient_ids_available": false,
+  "prepared_sha256": {
+    "risk.npz": "4db170cd24b5219e65eb76fa995d26982358e44a07dbe36aa93d1cb852a25469",
+    "validation.npz": "00d92d527b9234d8285f7f5d34ded5b66f5abda1eec4c0e25b9c4e06058950c4",
+    "calibration.npz": "dd5bbc53f98b7b26acf908a465412bdd4865accdf8a0ebe4bd60c2b6b6571a70",
+    "internal.npz": "a2fdb726bdc07169ab34c7c199b0f1f34481d486da460dbf5a7127dd73bf3d29",
+    "external.npz": "c7a7f561b4f728bacdbb23b19e4c02cc64a0d751a5cba9229050234acae3b40e"
+  },
+  "selection_sha256": {
+    "ptb_selection.csv": "831103d8a48222c113293035c5918501607c4fa82a8ebaf2a192035c7c394493",
+    "ptb_checksums.csv": "a4271a554838768ad0a26297f3ac1379a39780d714a7dd4bbb02f828d631e368",
+    "cpsc_selection.csv": "a5a359f04be7d4c6edecdbca05c31deb56e5d20118544f538d1a690f65012774",
+    "cpsc_screening.csv": "b65b3ecdc48cfd9c85f7c65d731565653cf36b59d3266a555f76de225a2b5e24",
+    "cpsc_checksums.csv": "756a90d50a3e6a3725faa1cbe790936d8552c50e4261d9bd769fc0687c98f97f",
+    "baseline_sha256.json": "6adf00c69dbd6d4022667fa92e810ddd78b4e86be66348fd73e11102853c0735",
+    "cpsc_selection_before_dedup.csv": "e8f8d0ed8b817b8171308c3a24693f098bd3f16200e6e2e9b20999aa6c4e94a5",
+    "cpsc_screening_before_dedup.csv": "8a3aedfd66fa14f59a97cc3390b25ad250268ae2068c729894254ea2ab9623e0",
+    "cpsc_checksums_before_dedup.csv": "a507388062a3696dee271d041d9e1a2dd623e5c792b9049186e442357670e098",
+    "duplicate_preflight.json": "541ec93a310523c8007f1758996fee1f3b38067bf9258f1814d3786c1b1ee8c5"
+  },
+  "protocol_sha256": "8581513e308b796ceb7d83f57c6ea6ed0b20f0a409bef1e93c169804cea922d7",
+  "amendment_sha256": "5137c8cfcbce55606124d323f250006843a3946aba33a1faea327ea95591b61a",
+  "normalized_hash_definition": "Per-lead centered/RMS-normalized, rounded to 4 decimals, float32",
+  "window_rule": "CPSC: first 5000 source samples, then resample_poly(1,5); full MAT SHA256 verified",
+  "download_seconds": 150.68607378005981
+}
