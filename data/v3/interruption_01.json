@@ -1,0 +1,13 @@
+{
+  "cancelled_shell_id": "sh_13d629756001TkuhtDm4lVkuR1",
+  "reported_reason": "Command cancelled because the server restarted",
+  "last_completed_risk_records_in_log": 2400,
+  "planned_risk_records": 4000,
+  "last_logged_validation_choice": ["temporal_r8_p01", 8, 0.01],
+  "v3_model_saved": false,
+  "v3_frozen_record_saved": false,
+  "new_test_model_outcomes_computed": false,
+  "case_checkpoints_available_from_interrupted_run": false,
+  "prepared_data_preserved": true,
+  "recovery_changes_experimental_parameters": false
+}

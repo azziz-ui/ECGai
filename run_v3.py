@@ -1,5 +1,6 @@
 """Approved V3 training/validation/calibration, then one frozen evaluation."""
 from hashlib import sha256
+import gzip
 import json
 import platform
 import time
@@ -19,6 +20,7 @@ from prepare_data import verify
 from run_v2 import selected_mean, policy_metrics
 
 ART = ROOT / 'artifacts/v3'
+CHECKPOINT_RECORDS = 100
 POLICIES = {'v2': ('v2', 'v2_risk'), 'score_only': ('v2', 'new_v2_risk'), 'system': ('system', 'system_risk')}
 
 
@@ -30,12 +32,38 @@ def features_for(frame, config):
     return result
 
 
-def evaluate(split, baseline, config=None):
+def evaluate(split, baseline, config=None, checkpoint=False):
     variants = CANDIDATES if config is None else list(dict.fromkeys([tuple(baseline['config']), tuple(config)]))
     rows = []
     with np.load(DATA / f'{split}.npz', allow_pickle=False) as pack:
         signals, ids = pack['signals'], pack['ids']
+    completed = 0
+    cache = DATA / 'checkpoints' / split
+    if checkpoint:
+        identity = {'split': split, 'seed': SEED, 'variants': variants, 'baseline': joblib.hash(baseline),
+                    'data': sha256((DATA / f'{split}.npz').read_bytes()).hexdigest(),
+                    'numpy': np.__version__, 'python': platform.python_version(),
+                    'sources': {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in
+                                ['ecg_core.py', 'ecg_v2.py', 'ecg_v3.py', 'run_v3.py']}}
+        fingerprint = sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        for offset in range(0, len(ids), CHECKPOINT_RECORDS):
+            stop = min(offset + CHECKPOINT_RECORDS, len(ids))
+            path = cache / f'{offset:05d}_{stop:05d}.json.gz'
+            if not path.exists():
+                break
+            with gzip.open(path, 'rt', encoding='utf-8') as stream:
+                saved = json.load(stream)
+            chunk_ids = ids[offset:stop].astype(str).tolist()
+            if (saved['fingerprint'] != fingerprint or saved['ids'] != chunk_ids or
+                    [row['record'] for row in saved['rows']] != [r for r in chunk_ids for _ in range(18)]):
+                raise ValueError(f'Invalid or stale V3 checkpoint: {path}')
+            rows.extend(saved['rows'])
+            completed = stop
+        if completed:
+            print(f'V3 {split}: restored {completed}/{len(ids)} records from checkpoints', flush=True)
     for i, (record, signal) in enumerate(zip(ids, signals), 1):
+        if i <= completed:
+            continue
         for lead in range(6, 12):
             for length in [20, 50, 100]:
                 key = f'{SEED}:v3:{split}:{record}:{lead}:{length}'
@@ -57,8 +85,17 @@ def evaluate(split, baseline, config=None):
                     row[f'{name}_observed_p95'] = float(np.quantile(residual, .95))
                     row[f'{name}_disagreement'] = float(np.abs(filled[mask] - base['local_ridge'][mask]).mean())
                 rows.append(row)
-        if i % 100 == 0:
-            print(f'V3 {split}: {i}/{len(ids)} records', flush=True)
+        if i % CHECKPOINT_RECORDS == 0 or i == len(ids):
+            if checkpoint:
+                cache.mkdir(parents=True, exist_ok=True)
+                offset = (i - 1) // CHECKPOINT_RECORDS * CHECKPOINT_RECORDS
+                path = cache / f'{offset:05d}_{i:05d}.json.gz'
+                temporary = path.with_suffix('.part')
+                with gzip.open(temporary, 'wt', encoding='utf-8', compresslevel=3) as stream:
+                    json.dump({'fingerprint': fingerprint, 'ids': ids[offset:i].astype(str).tolist(),
+                               'rows': rows[offset * 18:i * 18]}, stream, allow_nan=False)
+                temporary.replace(path)
+            print(f'V3 {split}: {i}/{len(ids)} records' + ('; checkpoint saved' if checkpoint else ''), flush=True)
     frame = pd.DataFrame(rows)
     frame['tie_break'] = np.random.default_rng(SEED).random(len(frame))
     for metric in ['mae', 'rmse']:
@@ -140,11 +177,12 @@ def main():
     baseline = joblib.load(ROOT / 'artifacts/v2/models.joblib')
     if baseline['features'] != FEATURES_V2 or tuple(baseline['config']) != CANDIDATES[0]:
         raise ValueError('Unexpected frozen V2 baseline')
-    validation = evaluate('validation', baseline)
+    # shortcut: case blocks resume, add per-fit recovery if boosting becomes the bottleneck.
+    validation = evaluate('validation', baseline, checkpoint=True)
     objectives = {name: float(validation[f'{name}_mae'].mean()) for name, _, _ in CANDIDATES}
     config = min(CANDIDATES, key=lambda c: objectives[c[0]])
     print('V3 validation reconstruction MAE:', objectives, '; selected:', config, flush=True)
-    training = evaluate('risk', baseline, config)
+    training = evaluate('risk', baseline, config, checkpoint=True)
     score_only_model, score_only_choice = fit_risk(training, validation, baseline['config'])
     if config == tuple(baseline['config']):
         system_model, system_choice = score_only_model, score_only_choice
@@ -156,7 +194,7 @@ def main():
               'score_only_model': score_only_model, 'score_only_target': selected(score_only_choice)['target'],
               'system_risk_model': system_model, 'system_risk_target': selected(system_choice)['target'],
               'seed': SEED}
-    calibration = evaluate('calibration', baseline, config)
+    calibration = evaluate('calibration', baseline, config, checkpoint=True)
     for split, frame in [('risk', training), ('validation', validation), ('calibration', calibration)]:
         apply_scores(frame, bundle)
         frame.to_csv(ART / f'{split}_cases.csv', index=False)
@@ -189,7 +227,7 @@ def main():
                'source_sha256': frozen['source_sha256']}
     demo_signals, demo_ids, demo_splits = [], [], []
     for split in ['internal', 'external']:
-        frame = apply_scores(evaluate(split, baseline, config), bundle)
+        frame = apply_scores(evaluate(split, baseline, config, checkpoint=True), bundle)
         frame.to_csv(ART / f'{split}_cases.csv', index=False)
         summary[split] = {'records': int(frame.record.nunique()), 'cases': len(frame), 'policies': {
             policy: policy_metrics(frame[f'{method}_mae'], frame[f'{method}_rmse'], frame[score],

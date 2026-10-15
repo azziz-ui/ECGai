@@ -170,6 +170,49 @@ def test_v3_evaluator_pairs_candidates_and_matches_frozen_baseline(tmp_path, mon
     assert list(run_v3.features_for(frame, bundle['config']).columns) == FEATURES_V2
 
 
+@pytest.mark.parametrize('radius', [2, 8])
+def test_v3_case_checkpoints_survive_interruption_without_changing_results(tmp_path, monkeypatch, radius):
+    import run_v3
+    from shutil import copytree
+    from sklearn.dummy import DummyRegressor
+    from ecg_core import fit_global
+    from ecg_v2 import FEATURES_V2
+    signals = np.random.default_rng(84).normal(0, .1, (2, 1000, 12)).astype(np.float32)
+    source = tmp_path / 'risk.npz'
+    np.savez_compressed(source, signals=signals, ids=np.array(['first', 'second']))
+    model = DummyRegressor(strategy='constant', constant=np.log1p(.03 / .01))
+    model.fit(pd.DataFrame(np.zeros((2, 15)), columns=FEATURES_V2), [0, 0])
+    bundle = {'global_models': fit_global(signals[:1]), 'config': ('temporal_r2_p01', 2, .01),
+              'features': FEATURES_V2, 'system_risk_model': model}
+    config = (f'temporal_r{radius}_p01', radius, .01)
+    monkeypatch.setattr(run_v3, 'DATA', tmp_path)
+    monkeypatch.setattr(run_v3, 'CHECKPOINT_RECORDS', 1)
+    expected = run_v3.evaluate('risk', bundle, config)
+    original = run_v3.make_case
+    calls = 0
+    def interrupted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 19:
+            raise InterruptedError('simulated server interruption')
+        return original(*args, **kwargs)
+    monkeypatch.setattr(run_v3, 'make_case', interrupted)
+    with pytest.raises(InterruptedError):
+        run_v3.evaluate('risk', bundle, config, checkpoint=True)
+    assert len(list((tmp_path / 'checkpoints/risk').glob('*.json.gz'))) == 1
+    calls = 0
+    resumed = run_v3.evaluate('risk', bundle, config, checkpoint=True)
+    assert calls == 18  # The first record came from disk, not a second calculation.
+    pd.testing.assert_frame_equal(expected, resumed, check_exact=True)
+    (tmp_path / 'validation.npz').write_bytes(source.read_bytes())
+    copytree(tmp_path / 'checkpoints/risk', tmp_path / 'checkpoints/validation')
+    with pytest.raises(ValueError, match='checkpoint'):
+        run_v3.evaluate('validation', bundle, config, checkpoint=True)
+    np.savez_compressed(source, signals=signals * 2, ids=np.array(['first', 'second']))
+    with pytest.raises(ValueError, match='checkpoint'):
+        run_v3.evaluate('risk', bundle, config, checkpoint=True)
+
+
 def test_v3_risk_fit_uses_only_training_targets_and_records_target_kind():
     from run_v3 import fit_risk
     from ecg_v3 import decode_scores, CANDIDATES
@@ -242,7 +285,7 @@ def test_v3_packaging_uses_a_separate_archive_and_omits_full_arrays(tmp_path, mo
              'artifacts/v3/models.joblib', 'artifacts/v3/demo.npz', 'artifacts/v3/frozen_before_test.json',
              'data/v3/provenance.json', 'data/v3/CPSC_LICENSE.txt', 'reports/ECG_Trust_Research_V3_RU.pdf',
              'reports/ECG_Trust_Research_V3_RU.docx', 'reports/ECG_Trust_Research_V3_RU.md',
-             'data/v3/risk.npz', 'data/raw/private.dat']
+             'data/v3/risk.npz', 'data/raw/private.dat', 'data/v3/checkpoints/risk/00000_00100.json.gz']
     for name in names:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -258,6 +301,7 @@ def test_v3_packaging_uses_a_separate_archive_and_omits_full_arrays(tmp_path, mo
         assert 'ECG_Trust_Research/data/v3/provenance.json' in files
         assert 'ECG_Trust_Research/data/v3/CPSC_LICENSE.txt' in files
         assert not any(n.endswith('/risk.npz') or '/raw/' in n for n in files)
+        assert not any('/checkpoints/' in n for n in files)
 
 
 def test_v3_model_card_example_runs_on_a_trusted_synthetic_bundle(tmp_path, monkeypatch):
