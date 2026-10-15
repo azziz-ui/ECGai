@@ -17,6 +17,11 @@ from run_v3 import ART, POLICIES, features_for
 from verify_v2 import close
 
 
+def read_cases(split):
+    # Default parsing can move a feature across a tree's float64 split threshold.
+    return pd.read_csv(ART / f'{split}_cases.csv', float_precision='round_trip')
+
+
 def main():
     if not (DATA / 'baseline_sha256.json').is_file():
         raise FileNotFoundError('V1/V2 snapshot missing')
@@ -60,7 +65,7 @@ def main():
     expected_training |= set('PTB:' + ptb[ptb.split == 'risk_new'].ecg_id.astype(str))
     frames = {}
     for split, count in COUNTS.items():
-        frame = pd.read_csv(ART / f'{split}_cases.csv')
+        frame = read_cases(split)
         assert len(frame) == count * 18 and frame.record.nunique() == count
         assert (frame.groupby('record').size() == 18).all() and not frame.duplicated(['record', 'lead', 'gap_seconds']).any()
         assert np.isfinite(frame.select_dtypes('number').to_numpy()).all()

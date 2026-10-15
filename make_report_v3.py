@@ -5,7 +5,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 from make_report import render, number, percent
 from make_report_v2 import verdict
@@ -187,11 +186,11 @@ def content(summary, provenance):
 
 
 def main():
-    from verify_v3 import main as verify_results
+    from verify_v3 import main as verify_results, read_cases
     verify_results()
     summary = json.loads((ART / 'summary.json').read_text(encoding='utf-8'))
     provenance = json.loads((DATA / 'provenance.json').read_text(encoding='utf-8'))
-    frames = {split: pd.read_csv(ART / f'{split}_cases.csv') for split, _ in TESTS}
+    frames = {split: read_cases(split) for split, _ in TESTS}
     plots(summary, frames)
     render(content(summary, provenance), stem=STEM)
     markdown = ROOT / 'reports' / f'{STEM}.md'

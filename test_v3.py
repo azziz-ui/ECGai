@@ -251,6 +251,17 @@ def test_v3_runner_refuses_to_overwrite_frozen_experiment(tmp_path, monkeypatch)
         run_v3.main()
 
 
+def test_v3_case_reader_preserves_branch_sensitive_float64_features(tmp_path, monkeypatch):
+    import verify_v3
+    frame = pd.DataFrame({'record': ['test'], 'observed_residual_mae': [0.12819339275418165],
+                          'predicted_peak_to_peak': [2.2751064463128166],
+                          'temporal_observed_mae': [0.13048798384673987],
+                          'system_risk': [0.68084046856187]})
+    frame.to_csv(tmp_path / 'risk_cases.csv', index=False)
+    monkeypatch.setattr(verify_v3, 'ART', tmp_path)
+    pd.testing.assert_frame_equal(verify_v3.read_cases('risk'), frame, check_exact=True)
+
+
 @pytest.mark.parametrize('start,length', [(100, 10), (11, 50), (930, 50)])
 def test_v3_inference_rejects_unstudied_gap_domain(start, length):
     from ecg_v3 import predict_v3
