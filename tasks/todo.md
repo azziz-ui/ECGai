@@ -45,7 +45,7 @@
 - [ ] 4. Русский отчёт с реальными находками.
   - Приёмка: PDF/DOCX/Markdown показывают преимущества/ухудшения, accuracy baseline и ограничения CPSC; V2 report не изменён.
   - Проверка: сверка чисел, визуальный PDF, содержимое DOCX, старые SHA256.
-  - Файлы: make_report_v3.py, README.md, DATA_LICENSES.md, QUALITY_NOTES_V3.md.
+  - Файлы: make_report_v3.py, MODEL_CARD_V3.md, README.md, DATA_LICENSES.md, QUALITY_NOTES_V3.md.
 - [ ] 5. Отдельный переносимый архив V3.
   - Приёмка: ECG_Trust_Research_V3.zip с V3, без raw/full prepared/.venv; прежний ZIP V2 не изменён.
   - Проверка: полный pytest, verifiers, CRC/SHA256, запуск из распакованной копии; review и локальный commit без push.

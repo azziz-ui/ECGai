@@ -258,3 +258,28 @@ def test_v3_packaging_uses_a_separate_archive_and_omits_full_arrays(tmp_path, mo
         assert 'ECG_Trust_Research/data/v3/provenance.json' in files
         assert 'ECG_Trust_Research/data/v3/CPSC_LICENSE.txt' in files
         assert not any(n.endswith('/risk.npz') or '/raw/' in n for n in files)
+
+
+def test_v3_model_card_example_runs_on_a_trusted_synthetic_bundle(tmp_path, monkeypatch):
+    from pathlib import Path
+    import joblib
+    from sklearn.dummy import DummyRegressor
+    from ecg_core import fit_global
+    from ecg_v2 import FEATURES_V2
+    card = Path(__file__).with_name('MODEL_CARD_V3.md').read_text(encoding='utf-8')
+    example = card.split('```python\n', 1)[1].split('\n```', 1)[0]
+    signal = np.random.default_rng(83).normal(0, .1, (1000, 12)).astype(np.float32)
+    model = DummyRegressor(strategy='constant', constant=.03)
+    model.fit(pd.DataFrame(np.zeros((2, 15)), columns=FEATURES_V2), [0, 0])
+    bundle = {'global_models': fit_global(signal[None]), 'config': ('temporal_r8_p01', 8, .01),
+              'features': FEATURES_V2, 'system_risk_model': model, 'system_risk_target': 'mae',
+              'thresholds': {'system': {'0.8': .04}}}
+    art = tmp_path / 'artifacts/v3'
+    art.mkdir(parents=True)
+    joblib.dump(bundle, art / 'models.joblib')
+    np.savez_compressed(art / 'demo.npz', signals=signal[None])
+    monkeypatch.chdir(tmp_path)
+    namespace = {}
+    exec(compile(example, 'MODEL_CARD_V3.md', 'exec'), namespace)
+    assert namespace['result']['accepted']
+    assert np.isclose(namespace['result']['risk'], .03)
