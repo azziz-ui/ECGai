@@ -1,2 +1,5 @@
 data/v2/*_LICENSE.txt -text
 data/v3/*_LICENSE.txt -text
+# Frozen SHA256 values require identical source and artifact bytes on every platform.
+* -text
+*.pdf binary

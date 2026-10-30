@@ -1,0 +1,108 @@
+{
+  "reconstruction_validation_mae": {
+    "temporal_r2_p01": 0.03765902285854619,
+    "temporal_r4_p01": 0.03644308333856392,
+    "temporal_r4_p1": 0.03846143901523076,
+    "temporal_r8_p01": 0.034843170394439335,
+    "temporal_r8_p1": 0.036482217112320935
+  },
+  "selected_reconstruction": [
+    "temporal_r8_p01",
+    8,
+    0.01
+  ],
+  "score_only": {
+    "candidates": [
+      {
+        "target": "log",
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.023143309391362627,
+        "fit_seconds": 2.8203060626983643
+      },
+      {
+        "target": "log",
+        "max_iter": 600,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.023103394557116914,
+        "fit_seconds": 3.959576368331909
+      },
+      {
+        "target": "log",
+        "max_iter": 600,
+        "max_leaf_nodes": 31,
+        "validation_selected_80_mae": 0.023080964208513046,
+        "fit_seconds": 5.489114761352539
+      },
+      {
+        "target": "mae",
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02316114730230827,
+        "fit_seconds": 2.0488455295562744
+      },
+      {
+        "target": "mae",
+        "max_iter": 600,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02316554301235748,
+        "fit_seconds": 3.580045223236084
+      },
+      {
+        "target": "mae",
+        "max_iter": 600,
+        "max_leaf_nodes": 31,
+        "validation_selected_80_mae": 0.02317398574322306,
+        "fit_seconds": 4.964686870574951
+      }
+    ],
+    "selected_index": 2
+  },
+  "system_risk": {
+    "candidates": [
+      {
+        "target": "log",
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02134638042166731,
+        "fit_seconds": 2.302229642868042
+      },
+      {
+        "target": "log",
+        "max_iter": 600,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02133351334379256,
+        "fit_seconds": 3.9442834854125977
+      },
+      {
+        "target": "log",
+        "max_iter": 600,
+        "max_leaf_nodes": 31,
+        "validation_selected_80_mae": 0.021249003210491755,
+        "fit_seconds": 5.238685607910156
+      },
+      {
+        "target": "mae",
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02138869990044536,
+        "fit_seconds": 1.9330403804779053
+      },
+      {
+        "target": "mae",
+        "max_iter": 600,
+        "max_leaf_nodes": 15,
+        "validation_selected_80_mae": 0.02133270907838766,
+        "fit_seconds": 4.429497241973877
+      },
+      {
+        "target": "mae",
+        "max_iter": 600,
+        "max_leaf_nodes": 31,
+        "validation_selected_80_mae": 0.021280591563280195,
+        "fit_seconds": 5.180436372756958
+      }
+    ],
+    "selected_index": 2
+  }
+}

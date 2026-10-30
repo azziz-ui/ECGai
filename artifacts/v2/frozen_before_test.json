@@ -1,0 +1,82 @@
+{
+  "frozen_at_utc": "2026-10-13T21:54:48.619351+00:00",
+  "selection": {
+    "reconstruction_validation_mae": {
+      "local_ridge": 0.05152482766127354,
+      "temporal_r1_p001": 0.04765121752002694,
+      "temporal_r1_p01": 0.04754551118230173,
+      "temporal_r2_p001": 0.046867197463628545,
+      "temporal_r2_p01": 0.04669183281236662
+    },
+    "selected_reconstruction": [
+      "temporal_r2_p01",
+      2,
+      0.01
+    ],
+    "local_risk": {
+      "candidates": [
+        {
+          "max_iter": 100,
+          "max_leaf_nodes": 7,
+          "validation_selected_80_mae": 0.027590865284988483,
+          "fit_seconds": 0.3744499683380127
+        },
+        {
+          "max_iter": 300,
+          "max_leaf_nodes": 15,
+          "validation_selected_80_mae": 0.027457149524868076,
+          "fit_seconds": 1.0281424522399902
+        }
+      ],
+      "selected_index": 1
+    },
+    "system_risk": {
+      "candidates": [
+        {
+          "max_iter": 100,
+          "max_leaf_nodes": 7,
+          "validation_selected_80_mae": 0.02372311503574968,
+          "fit_seconds": 0.3608512878417969
+        },
+        {
+          "max_iter": 300,
+          "max_leaf_nodes": 15,
+          "validation_selected_80_mae": 0.023541105449625208,
+          "fit_seconds": 1.1661593914031982
+        }
+      ],
+      "selected_index": 1
+    }
+  },
+  "thresholds": {
+    "old": {
+      "0.5": 0.026906533733955497,
+      "0.8": 0.05080661726431607
+    },
+    "expanded_local": {
+      "0.5": 0.02762449293302659,
+      "0.8": 0.052977801985254404
+    },
+    "system": {
+      "0.5": 0.02367987737274676,
+      "0.8": 0.04446831633699477
+    }
+  },
+  "source_sha256": {
+    "PROTOCOL_V2.md": "641b169b5ecd0d1c3a1cc66d683d44c8b17fa7e5f85e27d2085db2d39ae3324b",
+    "ecg_core.py": "b33564ecdd0534f54a4d8824c69c4be0c0ae7837420e5b8714e4ac6117b4ea45",
+    "prepare_data.py": "2799c87974cfe51879486eadef61a0167fcbbee84835ebf8eb4e4f6dcefbe29f",
+    "ecg_v2.py": "86caea40d848e55d11ea8c598c8193c6578f78b9a60ab7afa1f95145ff12b0b3",
+    "prepare_v2.py": "87c1b935ca1ee4fae26ecfec8e794797358ca3cc4dbda9a94cc63b3a830f086e",
+    "run_v2.py": "745aaa98df87fe3565a8d2a6613fc27927bdba374f065f590334a0e98a6cd7e7"
+  },
+  "artifact_sha256": {
+    "models.joblib": "f56cd4403c2cfc37839f3a636af8f6f19a74486f5dffddac9e63d288e5acb381",
+    "thresholds.json": "c2cd722e368d19471295122a20013f960ef5f8a0ae3c797790416cbbcda70655",
+    "selection.json": "1fcc9b3abd61732c21c3174eaca2cde93f88f3c32fc76c8acc17ab2aaaef314c",
+    "risk_cases.csv": "96941074106c5cf750b4259c249887b723ee466a3b6971a4defd7cdfaf1f32a6",
+    "validation_cases.csv": "86fe7346452978df742373024a711db8c5c370fbaff6242d8e53ea9caf8859ab",
+    "calibration_cases.csv": "80d7d74b97ae5cd1fcbcbc53313ae38be3e9d26f193c790fac404e0ac8225029"
+  },
+  "test_outcomes_used_for_selection": false
+}
