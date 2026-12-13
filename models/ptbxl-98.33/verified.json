@@ -1,0 +1,93 @@
+{
+  "reference": {
+    "passed": 3538,
+    "cases": 3600,
+    "rate": 0.9827777777777778,
+    "mae_mv": 0.015228366195909167,
+    "span_error_mv": 0.019796575606220154
+  },
+  "candidate": {
+    "passed": 3540,
+    "cases": 3600,
+    "rate": 0.9833333333333333,
+    "mae_mv": 0.014936757756764767,
+    "span_error_mv": 0.01959551385212657
+  },
+  "patients": 200,
+  "rescued": 6,
+  "lost": 4,
+  "delta_ci95": [
+    -0.001388888888888889,
+    0.0025
+  ],
+  "alternate": {
+    "reference": {
+      "passed": 3538,
+      "cases": 3600,
+      "rate": 0.9827777777777778,
+      "mae_mv": 0.015228366195909167,
+      "span_error_mv": 0.019796575606220154
+    },
+    "candidate": {
+      "passed": 3540,
+      "cases": 3600,
+      "rate": 0.9833333333333333,
+      "mae_mv": 0.014936757756764767,
+      "span_error_mv": 0.01959551385212657
+    },
+    "patients": 200,
+    "rescued": 6,
+    "lost": 4,
+    "delta_ci95": [
+      -0.001388888888888889,
+      0.0025
+    ]
+  },
+  "epoch": 25,
+  "method": "Extended training of the latent spatial transfer estimator",
+  "training_patients": 3536,
+  "training_gaps": 21216,
+  "tuning_patients": 96,
+  "development_patients": 200,
+  "diagnostic_perfect_chooser": 3545,
+  "required": 3564,
+  "shortfall": 24,
+  "independent_evaluated": false,
+  "policies": [
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.55
+    ],
+    [
+      1.0,
+      0.0
+    ]
+  ],
+  "by_gap": {
+    "20": 1191,
+    "50": 1177,
+    "100": 1172
+  },
+  "mae_only": 3,
+  "span_only": 43,
+  "both": 14,
+  "maximum_single_batch_difference_mv": 0.0,
+  "sha256": {
+    "predictions.npz": "77b77e44c70152a682bdaf6a92c20561eb13199b2004f5e1eba7efbed294b7f7",
+    "network.npz": "73f8b92053c6ef6bc95be36acdf8a4dd2bbc4c453bbd4cedbec9102c5bd422b1",
+    "selection.json": "22f5aa97cdd459e9b8c20feec148c9f327aad22722ab0c6a0ac14f2c98e54b4b",
+    "../indices/validation.json": "4e873efce74129e9b68ddbe46ce34e5e44ef6d04e5e44cb8ff6e89e859898db3",
+    "../press/predictions.npz": "6e7253328eeebc176b04ce246949fa8b83a41e98162ee27acc54633cc96eef13",
+    "../press/verified.json": "14e43a4f92f0aab8e9ea22f6cf2a5c4965d9677a7b8ca564a584993783e8d88f",
+    "../residual_stage.py": "cfa4919f2f2be2629f7ec138b46cfa72e99e7f4ca685c37c78d602b6cdae4299",
+    "../posterior_net.py": "e6062c657faf6a1e719d5eedab6e85442f79d275337ea32649c853dacb7100eb",
+    "../marginal.py": "97075227979fe2cbdeb2b22d695395b5cafb99413b93a7714ffbeb1f916de4b4",
+    "../marginal_net.py": "61c5e2da88aaa3761ff9935adc6b68653b42743e2767de0afef2a3d1934c4726",
+    "../train_marginal.py": "5bd5d67534a085fa2f3efac17ea7fe6da1197a1a0149073f8adc65ac4a7289e2",
+    "../prepare_marginal.py": "a8c80ef360c12afb47f6a5dbc9365d0df72e404653df63ca26366b7f912676c3"
+  }
+}
