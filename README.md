@@ -1,120 +1,43 @@
-# ECGai — восстановление ЭКГ и контроль ошибки
+# ECGai
 
-## Экспериментальная модель для PTB-XL
+ECGai fills one gap in a 12-lead ECG. It uses the other leads and the measured signal on both sides of the gap, then marks the reconstructed samples in a new CSV file. It runs locally on a CPU.
 
-**98,33% пропусков прошли оба порога ошибки** на выборке разработки из 200 пациентов. В 3 540 из 3 600 пропусков средняя абсолютная ошибка и ошибка размаха сигнала по отдельности не превысили 0,10 мВ. Выборку использовали многократно. Независимая оценка этой версии ещё не проводилась. Показатель относится к восстановлению сигнала и не измеряет точность диагностики.
+[Download the standalone model](https://github.com/azziz-ui/ECGai/raw/main/models/ptbxl-98.33/ECGai-98.33-inference.zip) · [Evaluation and limitations](models/ptbxl-98.33/README.md) · [Metrics](models/ptbxl-98.33/verified.json)
 
-[Скачать модель и пример CSV](https://github.com/azziz-ui/ECGai/raw/main/models/ptbxl-98.33/ECGai-98.33-inference.zip) · [Запуск, результаты и ограничения](models/ptbxl-98.33/README.md) · [Метрики JSON](models/ptbxl-98.33/verified.json)
+## Quick start
 
-Пакет запускается локально через `run.py`. Приложение V3 и его отчёты сохранены без изменений.
+Use Python 3.12. Clone this repository or extract the standalone download. Open a terminal in the folder containing `run.py`. In an activated virtual environment, run the following commands.
 
-## Версии V1–V3
-
-Завершённый вычислительный пилот V1 и два отдельных продолжения V2/V3: восстановление сигнала и контроль ошибки, не диагностика. Последняя V3 — [модель и инструкция](MODEL_CARD_V3.md), [русский отчёт](reports/ECG_Trust_Research_V3_RU.pdf). Исходный пилот: 2 600 ЭКГ, результаты `artifacts/summary.json`, отчёт `reports/ECG_Trust_Research_RU.pdf` и `.docx`; он и V2 сохранены.
-
-Репозиторий: [azziz-ui/ECGai](https://github.com/azziz-ui/ECGai). Готовые модели, демонстрационные записи, все scenario CSV и русские отчёты включены непосредственно в репозиторий; полные датасеты, кэши и `.venv` не публикуются. Скачайте проект через **Code → Download ZIP** или `git clone https://github.com/azziz-ui/ECGai.git`.
-
-Прежнее название — ECG Trust. Исторические имена проверенных отчётов, моделей и протоколов сохранены, чтобы не нарушать контрольные суммы и воспроизводимость. Упомянутые ниже `../ECG_Trust_Research*.zip` — прежние локальные архивы; они не нужны для запуска готовых моделей из этого репозитория. Переводы строк сохраняются побайтно на всех платформах ради frozen SHA256.
-
-## Быстрый просмотр
-
-1. Начните с [инструкции простыми словами](reports/ECG_Trust_Guide_RU.pdf) ([Word](reports/ECG_Trust_Guide_RU.docx)). Полный научный отчёт лежит рядом в `reports/`.
-2. Для интерактивного прототипа установите Python 3.12, зависимости и выполните:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```sh
+python -m pip install -r requirements.txt
+python run.py --check
+python run.py --example restored.csv
 ```
 
-Откройте `http://127.0.0.1:8501`. Готовые модели и 24 демонстрационные записи включены в архив. Приложение не требует полной загрузки датасетов. Файлы `joblib` могут содержать исполняемый Python-код: используйте только созданный этим проектом файл, не подменяйте его скачанными неизвестными моделями.
+The check compares three synthetic reconstructions with saved predictions. The example fills 50 missing samples in lead V4 and preserves the other 11,950 measurements. You can run both commands without downloading patient records.
 
-## Полное воспроизведение
+## Use your own CSV
 
-Команды переобучения ниже предназначены для отдельной рабочей копии, не для перезаписи готовых результатов. Для применения готовой V3 обучение и загрузка полных датасетов не нужны: см. [MODEL_CARD_V3.md](MODEL_CARD_V3.md).
-
-```powershell
-.\.venv\Scripts\python.exe prepare_data.py
-.\.venv\Scripts\python.exe run_experiment.py
-.\.venv\Scripts\python.exe verify_results.py
-.\.venv\Scripts\python.exe make_report.py
-.\.venv\Scripts\python.exe make_guide.py
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe check_app.py
+```sh
+python run.py masked.csv restored-new.csv
 ```
 
-Linux/macOS: замените `.\.venv\Scripts\python.exe` на `.venv/bin/python`. Для PDF используется DejaVu Sans из Matplotlib, без привязки к системным шрифтам Windows.
+Supply a UTF-8 CSV with this header and 1,000 data rows.
 
-Загрузка требует интернета. Общий внешний ZIP имеет размер около 5.22 GB, но скрипт считывает его каталог и только выбранные записи через HTTP Range; весь ZIP не скачивается. Прямой доступ к PhysioNet в рабочей среде отвечал тайм-аутом, поэтому использованы публичные зеркала Hugging Face с закреплёнными ревизиями. Это не зеркала, управляемые авторами датасетов. Контрольные суммы выбранных файлов сверяются с manifest зеркала; хеш метаданных PTB-XL дополнительно сверяется с опубликованным PhysioNet значением.
-
-## Структура
-
-- `PROTOCOL.md` — план, зафиксированный до просмотра результатов.
-- `prepare_data.py` — отбор пациентов, загрузка, контрольные суммы и приведение к 100 Hz / mV.
-- `ecg_core.py` — четыре реконструкции, маскирование, наблюдаемые признаки риска.
-- `run_experiment.py` — обучение риска, фиксированные пороги, кластерный bootstrap, CSV и графики.
-- `make_report.py` — сборка PDF, DOCX и Markdown из реально полученных результатов.
-- `make_guide.py` — отдельная инструкция простыми словами, объяснение результатов и запуск просмотрщика.
-- `app.py` — интерактивный просмотрщик; скрытый эталон не входит в модель.
-- `data/*selection.csv`, `data/*checksums.csv`, `data/provenance.json` — проверяемый состав выборок.
-- `artifacts/*cases.csv` — все 25 200 сценариев, включая обучение риска и калибровку.
-- `artifacts/*strata.csv` — детализация по отведению и длине пропуска.
-- `artifacts/models.joblib`, `artifacts/demo.npz` — готовый прототип.
-- `test_*.py` — проверки отсутствия утечки, сохранения измерений, разделения пациентов и статистики.
-- `verify_results.py`, `check_app.py` — сквозная сверка артефактов и runtime-проверка прототипа.
-- `package_project.py` — переносимый ZIP с проверкой CRC/SHA256, без окружения и raw-данных.
-
-## Что именно исследуется
-
-В каждой задаче скрывается один фрагмент V1–V6 длиной 0.2/0.5/1.0 с; другие 11 отведений остаются доступны. Локальная ridge-регрессия использует наблюдаемые части той же записи, в том числе после пропуска: это офлайн-восстановление, не потоковый прогноз. ML-модель ранжирует ожидаемые ошибки. Отказ происходит для отдельных восстановлений, а не для пациентов целиком.
-
-Доля принятия 80% на калибровке не является гарантией 80% на новом датасете. Показатель `learned_risk` — положительная оценка ошибки после обратного логарифмического преобразования, не вероятность диагноза и не доверительный интервал.
-
-## Границы выводов
-
-Работа не доказывает клиническую безопасность, сохранение ST/QRS/QT-признаков или научный приоритет. Пропуски искусственные; проверены компактные базовые модели, а не ImputeECG. Порог MAE > 0.1 mV — инженерный критерий. Диагностические метки не использовались. Подробные ограничения и близкие публикации приведены в отчёте.
-
-Данные исходного пилота и его демонстрационные сигналы: **CC BY 4.0**. В V2 у LUDB другая лицензия — **ODC Attribution 1.0**; смешанный demo V2 нельзя целиком называть CC BY. Атрибуция и описание преобразований — `DATA_LICENSES.md`. Перед публикацией рукописи автору нужно самостоятельно проверить результаты, ссылки и вклад; текст и код подготовлены с помощью AI. Авторы, учреждение, этическое одобрение и рецензирование этому проекту не приписываются.
-
-## Продолжение V2
-
-**Эксперимент V2 завершён:** 45 000 сценариев, 28 800 из них — обучение риска. Начните с [короткой презентации находок](reports/ECG_Trust_Findings_V2_RU.pdf) ([Word](reports/ECG_Trust_Findings_V2_RU.docx)); [полный дополнительный отчёт](reports/ECG_Trust_Research_V2_RU.pdf) лежит рядом. Оба отчёта доступны также в Markdown.
-
-На одинаковых новых тестовых ЭКГ MAE реконструкции V1 → V2: PTB **0.048726 → 0.042721 мВ (−12.32%)**, LUDB **0.024855 → 0.022068 мВ (−11.22%)**. При одинаковом ретроспективном принятии 80% MAE принятых снизилась на 13.87% / 11.70%. Парные 95% ДИ этих разностей не включают ноль. Переобучение только score даёт небольшой выигрыш на LUDB, но убедительного преимущества по selective-MAE на PTB не выявлено. Подробные числа и ограничения — `artifacts/v2/summary.json`.
-
-Отдельный согласованный эксперимент: обучение оценки ошибки на 1 600 ЭКГ (400 прежних PTB + 600 новых PTB + 600 Georgia); validation/calibration — разные новые PTB пациенты. Два новых теста: 300 других PTB пациентов и 200 LUDB. Validation выбрала временной ridge с радиусом ±2 отсчёта (±20 мс) и множителем штрафа 0.01; новый бустинг — 300 итераций / 15 листьев, 15 наблюдаемых признаков. Тесты не использовались для настройки. План и критерии — `PROTOCOL_V2.md`, завершённые задачи — `tasks/todo.md`.
-
-Повышение accuracy не универсально: новый score на неизменной local-ridge ошибке даёт PTB 86.3% → 88.3%, LUDB 94.9% → 95.6%, но обычная accuracy полной V2 на LUDB — 94.2%. Событие MAE > 0.1 мВ изменилось вместе с реконструкцией; пороги V1/V2 закреплены на своих calibration-выборках. Эти изменения accuracy описательные, без ДИ; это не точность диагностики. Рабочий nominal-80% порог V2 фактически принимает 80.2% PTB и 93.5% LUDB.
-
-Проверки завершены: 36 pytest, verify_v2.py, verify_results.py, check_app.py; архив проверен по CRC/SHA256 и запуском из распакованной копии без raw/prepared. Подробная проверяемая запись и ограничения — `QUALITY_NOTES_V2.md`.
-
-```powershell
-.\.venv\Scripts\python.exe prepare_v2.py
-.\.venv\Scripts\python.exe run_v2.py
-.\.venv\Scripts\python.exe verify_v2.py
-.\.venv\Scripts\python.exe make_report_v2.py
-.\.venv\Scripts\python.exe make_findings_v2.py
-.\.venv\Scripts\python.exe package_project.py
+```csv
+time_s,I_mV,II_mV,III_mV,aVR_mV,aVL_mV,aVF_mV,V1_mV,V2_mV,V3_mV,V4_mV,V5_mV,V6_mV
 ```
 
-Для полного воспроизведения V2 сначала нужны исходные данные V1 (`prepare_data.py`) и исходная обученная модель (`run_experiment.py`); в готовом ZIP модель V1 уже есть, полные prepared-данные отсутствуют. V2 сохраняет результаты в `artifacts/v2/`, новый отчёт — `reports/ECG_Trust_Research_V2_RU.*`. Прежние модели и исследовательский отчёт защищены SHA256 и не перезаписываются.
+* Record time in seconds from 0 to 9.99 in steps of 0.01 (100 Hz). Use millivolts for all leads.
+* Leave one continuous block of 20, 50 or 100 cells empty in one chest lead, V1 through V6. Keep at least 50 measured samples on either side.
+* Fill every other cell with a finite number. The standalone archive includes `example.csv` as a template.
 
-Исходный Streamlit-прототип намеренно остаётся V1. Для программного применения обученной V2 используйте `ecg_v2.predict_v2(observed, mask, bundle)`, где `bundle` — доверенный `artifacts/v2/models.joblib`, а маска/сигнал имеют прежний формат 1000 × 12, 100 Hz, mV. Поддерживаются только пропуски 0.2/0.5/1.0 с и отступы от краёв записи не меньше 0.5 с. Функция возвращает `reconstruction`, `risk`, `threshold`, `accepted`; принятие не означает клиническую безопасность.
+Choose a new output filename. The `reconstructed_lead` column identifies the lead on each filled row and stays empty on all other rows.
 
-`verify_v2.py` проверяет сохранённые CSV, реальные параметры обучения, пороги, SHA256 и 16 demo-сценариев без доступа к скрытой истине при inference. Полные prepared-массивы проверяются дополнительно, если доступны. Portable ZIP исключает raw и полные prepared-массивы; тексты лицензий включаются. Карта `graphify-out/` отражает первоначальную версию до реализации V2 и доступна локально, а не в ZIP.
+## What the result means
 
-## Продолжение V3 — завершено
+**3,540 of 3,600 gaps (98.33%)** passed both error thresholds on a repeatedly used PTB-XL development set of 200 patients. Each gap had a mean absolute error and an absolute peak-to-peak amplitude error of at most 0.10 mV to count as a pass.
 
-Согласованный `PROTOCOL_V3.md`: 4 000 обучающих ЭКГ / 72 000 сценариев; новые validation/calibration и два новых теста — 500 PTB пациентов и 200 CPSC2018. Всего 95 400 сценариев. Проверяются временные радиусы ±40/±80 мс и шесть вариантов бустинга для log/raw MAE. Параметры выбираются только на validation; модели и calibration-пороги замораживаются до тестов.
+The development evaluation used out-of-fold predictions from earlier stages of the pipeline. The packaged model uses those stages refitted on the full training data. Its performance on independent patients remains unknown. The result measures signal reconstruction and does not establish diagnostic accuracy.
 
-При preflight CPSC найдена одна полная повторная запись. `PROTOCOL_V3_AMENDMENT_01.md` согласована до обучения: сохраняется первая, повтор исключается, добор уникальной записи идёт из того же фиксированного списка. Исходный состав и raw сохранены. Это не подбор по ошибкам модели.
-
-Обучение и новые тесты выполнены; модель — `artifacts/v3/models.joblib`, числа — `artifacts/v3/summary.json`. Выбраны контекст ±80 мс / ridge 0.01 и log-бустинг 600 итераций / максимум 31 лист. При одинаковых новых масках MAE V2 → V3: PTB **0.040556 → 0.037635 mV (−7.20%)**, CPSC **0.034202 → 0.033347 mV (−2.50%)**. ДИ разности реконструкции ниже нуля только на PTB; на CPSC убедительное преимущество не установлено. При одинаковом принятии 80% MAE полной V3 ниже на **8.99% / 6.09%**, оба ДИ ниже нуля.
-
-Убедительный эффект только нового score по selective MAE не установлен ни на одном тесте. Обычная accuracy предупреждений полной V3 снизилась: **86.46% → 82.44%** PTB, **87.92% → 84.33%** CPSC. Это не диагностика, не универсальное улучшение и не основание автоматически заменять V2.
-
-Начните с [инструкции применения V3](MODEL_CARD_V3.md), затем [PDF](reports/ECG_Trust_Research_V3_RU.pdf) / [Word](reports/ECG_Trust_Research_V3_RU.docx) / [Markdown](reports/ECG_Trust_Research_V3_RU.md). Отдельный переносимый комплект — `../ECG_Trust_Research_V3.zip`; V1/V2 и прежний `ECG_Trust_Research.zip` не заменяются. Приложение Streamlit остаётся V1; V3 вызывается через `ecg_v3.predict_v3`.
-
-Проверены 61 pytest, `verify_v3.py`, 95 400 сценариев, 16 demo-пар V2/V3, все 16 803 raw SHA256 и независимый пересчёт bootstrap. Модель и пороги заморожены до тестов; пример инструкции исполнен на настоящем bundle. Первый запуск прервался, повторный успешно завершился за 26.38 мин; checkpoints сохраняются каждые 100 ЭКГ. Исправлено только точное чтение CSV при проверке/отчёте (`float_precision='round_trip'`), без изменений модели, порогов и результатов. Журнал и ограничения — [QUALITY_NOTES_V3.md](QUALITY_NOTES_V3.md).
-
-ZIP (~48.9 MB) проверен по CRC/SHA256 и запуском из извлечённой копии: все 61 pytest, три verifiers и runtime-проверка прототипа проходят без raw/full prepared. Зависимости использованы из существующей среды; чистая установка на другом компьютере и отображение DOCX в Word не проверены.
+For research use only. The archive contains a serialized model. Use a trusted download and [verify its checksum](models/ptbxl-98.33/README.md#package-integrity) before running it.

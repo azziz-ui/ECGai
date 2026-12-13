@@ -1,51 +1,45 @@
-# Восстановление пропусков ЭКГ на PTB-XL
+# ECGai evaluation
 
-**3 540 из 3 600 пропусков (98,33%)** прошли оба порога на выборке разработки. Это результат экспериментальной коррекции на 200 пациентах, чьи записи многократно использовали при разработке. Независимой оценки этой версии пока нет. Показатель характеризует восстановление фрагментов сигнала. По нему нельзя судить о точности диагностики.
+[Run ECGai](../../README.md#quick-start) · [Download the model](https://github.com/azziz-ui/ECGai/raw/main/models/ptbxl-98.33/ECGai-98.33-inference.zip) · [Read the metrics](verified.json)
 
-[Скачать пакет для локального запуска](https://github.com/azziz-ui/ECGai/raw/main/models/ptbxl-98.33/ECGai-98.33-inference.zip) · [SHA-256](ECGai-98.33-inference.zip.sha256) · [Отчёт в JSON](verified.json)
+## Development result
 
-## Запуск без сервера
+The evaluation covered 200 patients from [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/). For each patient, the experiment masked one segment at each of three lengths in each of six chest leads. All 18 gaps per patient counted.
 
-В архиве лежат исходный код, веса всех этапов, зависимости в `requirements.txt`, синтетическая запись с пропуском и три контрольных примера. Для запуска нужен Python 3.12. Датасет скачивать не нужно. Загружайте только проверенную копию модели, поскольку пакет содержит сериализованные объекты `joblib`.
+| Gap at 100 Hz | Passed both thresholds | Pass rate |
+| --- | ---: | ---: |
+| 20 samples (0.2 s) | 1,191 of 1,200 | 99.25% |
+| 50 samples (0.5 s) | 1,177 of 1,200 | 98.08% |
+| 100 samples (1.0 s) | 1,172 of 1,200 | 97.67% |
+| **All gaps** | **3,540 of 3,600** | **98.33%** |
 
-Откройте PowerShell в папке со скачанным архивом. Команды проверят SHA-256, распакуют модель в новую папку и запустят пример.
+Each gap had to meet both criteria.
+
+* **Mean absolute error** across the missing samples was at most 0.10 mV.
+* **Absolute peak-to-peak error** was at most 0.10 mV. This is the absolute difference between the reconstructed and original ranges, where each range is the maximum minus the minimum inside the gap.
+
+Mean absolute error averaged 0.01494 mV and absolute peak-to-peak error averaged 0.01960 mV. Of the 60 failed gaps, 43 exceeded only the range threshold, three exceeded only the mean absolute error threshold and 14 exceeded both.
+
+## Training and limitations
+
+The correction model trained on 21,216 gaps from 3,536 patients. A separate tuning group of 96 patients was used to select epoch 25 of 33. On the development set the correction turned six failures into passes and four passes into failures. The paired 95% confidence interval for the change in pass rate ranged from −0.14 to +0.25 percentage points. It includes zero.
+
+The 200 development patients were used repeatedly. Upstream predictions for each patient came from a fold that excluded that patient during training. The distributed pipeline uses refitted upstream models and has no independent evaluation. Synthetic checks verify reproducibility of the packaged code. They cannot establish how well it works on new patients.
+
+In [verified.json](verified.json), `candidate` records the selected correction and `reference` records its input before correction. The perfect chooser uses the known answer and provides a theoretical bound. The report retains hashes of the original experiment inputs for provenance. Individual records and predictions are excluded from this package.
+
+## Package integrity
+
+The [standalone ZIP](https://github.com/azziz-ui/ECGai/raw/main/models/ptbxl-98.33/ECGai-98.33-inference.zip) includes the Python source, model weights, dependency list, synthetic signals and a file manifest. The repository launcher verifies the ZIP before extracting it to a temporary folder. The packaged runner verifies the internal manifest before loading model weights.
+
+To check a standalone download in PowerShell, run the command below in the download folder and compare the result with the [published SHA-256](ECGai-98.33-inference.zip.sha256).
 
 ```powershell
-$zip = 'ECGai-98.33-inference.zip'
-$expected = 'cf782c434e6497f8f8f30344a32e458b6a5526cb60a707ae8dd6eac0f2986590'
-if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'SHA-256 mismatch' }
-Expand-Archive -LiteralPath $zip -DestinationPath ECGai-98.33
-Set-Location ECGai-98.33
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe run.py --check
-.\.venv\Scripts\python.exe run.py example.csv restored.csv
+Get-FileHash -Algorithm SHA256 -LiteralPath .\ECGai-98.33-inference.zip
 ```
 
-Проверка `--check` сравнивает восстановление трёх синтетических пропусков с сохранёнными прогнозами. В примере `restored.csv` заполняются 50 значений V4. Столбец `reconstructed_lead` отмечает восстановленные строки. Для повторного запуска выберите новое имя выходного файла.
+## Data credits
 
-Для своей записи сохраните заголовок и порядок столбцов из `example.csv`. Нужны 1 000 строк при частоте 100 Гц, время в секундах с шагом 0,01 и 12 отведений в мВ. Оставьте один непрерывный пропуск из 20, 50 или 100 пустых ячеек в одном из отведений V1–V6. С каждой стороны должны оставаться хотя бы 50 измеренных отсчётов. Остальные отведения должны быть полными.
+Wagner P., Strodthoff N., Bousseljot R., Samek W. and Schaeffter T. [PTB-XL, a large publicly available electrocardiography dataset](https://doi.org/10.13026/kfzx-aw45), version 1.0.3, PhysioNet. The experiments used 100 Hz signals in millivolts with artificial gaps.
 
-## Как считали результат
-
-Использовали [PTB-XL v1.0.3](https://physionet.org/content/ptb-xl/1.0.3/). Для каждого пациента проверили 18 пропусков, по одному на каждую комбинацию из шести грудных отведений и трёх длин. Все пропуски вошли в расчёт. Успех засчитывали, если одновременно выполнены два условия.
-
-* Средняя абсолютная ошибка по отсчётам внутри пропуска (MAE) не превышает 0,10 мВ.
-* Абсолютная разница между размахами восстановленного и исходного фрагментов не превышает 0,10 мВ. Размах равен максимуму за вычетом минимума.
-
-| Длина пропуска | Прошли оба порога | Доля |
-| --- | ---: | ---: |
-| 20 отсчётов, 0,2 с | 1 191 из 1 200 | 99,25% |
-| 50 отсчётов, 0,5 с | 1 177 из 1 200 | 98,08% |
-| 100 отсчётов, 1 с | 1 172 из 1 200 | 97,67% |
-| **Все длины** | **3 540 из 3 600** | **98,33%** |
-
-У 43 пропусков превышен только порог ошибки размаха, у 3 только порог MAE, у 14 оба порога. Средняя MAE по всем пропускам составила 0,01494 мВ, средняя абсолютная ошибка размаха составила 0,01960 мВ. Для достижения 99% требовалось ещё 24 успешных восстановления.
-
-## Обучение и ограничения
-
-Для обучения коррекции использовали 21 216 пропусков у 3 536 пациентов. На отдельной группе из 96 пациентов выбрали веса 25-й эпохи из 33. На выборке разработки коррекция исправила 6 случаев и ухудшила 4 по сравнению с предыдущим этапом. Парный 95%-й доверительный интервал изменения доли успехов по пациентам составил от −0,14 до +0,25 процентного пункта и включает ноль.
-
-При оценке коррекции предыдущие этапы давали прогнозы для пациентов, исключённых из соответствующего обучающего разбиения. В архиве предыдущие этапы переобучены на полном наборе. **Результат 98,33% нельзя автоматически переносить на этот пакет или на новых пациентов.** Синтетические тесты проверяют корректность запуска. Пакет предназначен для исследовательских задач.
-
-В [отчёте](verified.json) результат коррекции указан в `candidate`, предыдущего этапа в `reference`. Поле `diagnostic_perfect_chooser` показывает теоретический выбор с доступом к эталону. Хеши в `sha256` относятся к исходным материалам эксперимента. Записи пациентов, индивидуальные прогнозы и файлы обучения в пакет не входят.
+Earlier training stages also used data from Perez Alday E. A. et al., [Classification of 12-lead ECGs, the PhysioNet/Computing in Cardiology Challenge 2020](https://doi.org/10.13026/dvyd-kd57). Both sources are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The example CSV and self-check signals are synthetic.

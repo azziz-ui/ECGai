@@ -1,11 +1,22 @@
+# Python environments and caches
 .venv/
 __pycache__/
 .pytest_cache/
-data/raw/
-data/**/*.npz
-data/v3/checkpoints/
-artifacts/
-reports/
-*.zip
-PACKAGE_SHA256.json
-graphify-out/
+*.py[cod]
+
+# Local measurements, reconstructions and training files
+*.csv
+*.csv.gz
+*.dat
+*.hea
+*.npy
+*.npz
+*.joblib
+/data/
+/artifacts/
+/runs/
+/reports/
+/BEST_MODEL_*/
+/ECGai-best-*.zip*
+/TRAINING_HANDOFF.md
+.env
